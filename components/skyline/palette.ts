@@ -134,6 +134,8 @@ export type Palette = {
     dome: string;
     domeHi: string;
     domeRib: string;
+    /** The Star of David on each tower: a gold that stands out against the palace behind. */
+    star: string;
     win: string;
     door: string;
   };
@@ -335,6 +337,7 @@ export const NIGHT: Palette = {
     dome: '#b58b3d',
     domeHi: '#e3ba66',
     domeRib: '#7a5a2a',
+    star: '#e3ba66',
     win: '#ffd98c',
     door: '#3a2c22',
   },
@@ -537,6 +540,7 @@ export const DAY: Palette = {
     dome: '#c79d48',
     domeHi: '#ebcb7c',
     domeRib: '#8d692c',
+    star: '#c79d48',
     win: '#7e7568',
     door: '#6a5a4a',
   },
