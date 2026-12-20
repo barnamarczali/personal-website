@@ -16,9 +16,4 @@ export const socials: Social[] = [
   { name: 'telegram', url: 'https://t.me/barnamarczali', icon: '/telegram.svg', iconClass: 'w-9 h-9' },
 ];
 
-/** Threads appears in the contact view only, not in the compact landing/footer row. */
-export const contactOnlySocials: Social[] = [
-  { name: 'threads', url: 'https://www.threads.net/@barnamarczali', icon: '/threads.svg', iconClass: 'w-6 h-6' },
-];
-
 export const EMAIL = 'barna@tryscouty.com';
