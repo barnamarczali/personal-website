@@ -90,6 +90,9 @@ export const TEXT_CUE = 1.05;
 
 const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
+/** The Dohány Street Synagogue's width: two towers and the front between them. */
+const SYNAGOGUE_W = 19;
+
 /** How far the bridge rises above the waterline, to the tip of the US flag's pole. */
 const BRIDGE_RISE = 56;
 
@@ -696,14 +699,14 @@ export class Scene {
     this.paint(dc - 4, py - 6, k.stone, 9, 3);
     for (let i = 0; i < 3; i++) this.paint(dc - 4 + i * 2, py - 4 - i, k.stoneHi, 9 - i * 4, 1);
     // Drum.
-    const drumTop = py - 13;
-    this.paint(dc - 4, drumTop, k.stone, 9, 7);
-    for (let x = dc - 4; x <= dc + 4; x += 2) this.paint(x, drumTop + 1, k.stoneHi, 1, 6);
+    const drumTop = py - 12;
+    this.paint(dc - 4, drumTop, k.stone, 9, 6);
+    for (let x = dc - 4; x <= dc + 4; x += 2) this.paint(x, drumTop + 1, k.stoneHi, 1, 5);
     for (let x = dc - 3; x <= dc + 3; x += 2) this.addLight(x, drumTop + 3, k.drumWin, k.stone, false);
     this.paint(dc - 5, drumTop, k.stoneHi, 11, 1);
-    // Dome: slightly taller than wide, ribbed.
+    // Dome: a low, round cupola as wide as the drum's cornice, ribbed.
     const R = 5;
-    const Hd = 7;
+    const Hd = 5;
     for (let i = 0; i < Hd; i++) {
       const hw = Math.max(0, Math.round(R * Math.sqrt(1 - (i / Hd) ** 2)));
       const y = drumTop - 1 - i;
@@ -712,9 +715,63 @@ export class Scene {
       this.paint(dc - Math.round(hw / 2), y, k.domeHi);
       this.paint(dc, y, k.domeHi);
     }
-    this.paint(dc - 1, drumTop - Hd - 3, k.stoneHi, 3, 3);
-    this.paint(dc, drumTop - Hd - 6, k.finial, 1, 3);
-    this.paint(dc - 1, drumTop - Hd - 5, k.finial, 3, 1);
+    // A small lantern, and the cross on top.
+    this.paint(dc - 1, drumTop - Hd - 2, k.stoneHi, 3, 2);
+    this.paint(dc, drumTop - Hd - 5, k.finial, 1, 3);
+    this.paint(dc - 1, drumTop - Hd - 4, k.finial, 3, 1);
+  }
+
+  /**
+   * The Dohány Street Synagogue: a striped brick front with a rose window
+   * under a gable, between two towers capped with gilded onion domes.
+   */
+  private synagogue(x0: number) {
+    const { wl } = this;
+    const k = this.c.synagogue;
+    const front = 11;
+    const towerH = 16;
+    // The front between the towers, banded in red brick.
+    const fx = x0 + 5;
+    const fy = wl - front;
+    this.paint(fx, fy, k.brick, 9, front);
+    for (let y = fy + 2; y < wl - 1; y += 3) this.paint(fx, y, k.band, 9, 1);
+    this.paint(fx, fy, k.trim, 9, 1);
+    // The gable, with the tablets of the Law on its peak.
+    for (let r = 1; r <= 3; r++) this.paint(fx + r, fy - r, r === 1 ? k.trim : k.brick, 9 - r * 2, 1);
+    this.paint(fx + 4, fy - 5, k.trim, 1, 2);
+    // The rose window, and the arched doorway under it.
+    const rx = fx + 4;
+    this.paint(rx - 1, fy + 3, k.trim, 3, 3);
+    this.addLight(rx, fy + 4, k.win, k.trim, false);
+    this.paint(rx - 1, wl - 4, k.door, 3, 4);
+    this.paint(rx, wl - 5, k.door);
+    // The towers: striped like the front, slit windows, a gallery, then the onion dome.
+    for (const tx of [x0, x0 + 14]) {
+      const ty = wl - towerH;
+      this.paint(tx, ty, k.brick, 5, towerH);
+      for (let y = ty + 2; y < wl - 1; y += 3) this.paint(tx, y, k.band, 5, 1);
+      this.paint(tx + 4, ty, k.shade, 1, towerH);
+      this.paint(tx - 1, ty, k.trim, 7, 1);
+      for (const wy of [ty + 3, ty + 7, ty + 11]) {
+        this.addLight(tx + 2, wy, k.win, k.brick, false);
+        this.addLight(tx + 2, wy + 1, k.win, k.brick, false);
+      }
+      // Onion dome: a narrow neck, a swell, and a point, with a gilded rib down the middle.
+      const c = tx + 2;
+      for (const [dy, hw] of [
+        [1, 1],
+        [2, 2],
+        [3, 2],
+        [4, 1],
+        [5, 0],
+      ] as const) {
+        this.paint(c - hw, ty - dy, k.dome, hw * 2 + 1, 1);
+        if (hw > 0) this.paint(c - hw, ty - dy, k.domeHi);
+        if (hw > 1) this.paint(c + hw, ty - dy, k.domeRib);
+      }
+      this.paint(c, ty - 4, k.domeHi, 1, 2);
+      this.paint(c, ty - 7, k.trim, 1, 2);
+    }
   }
 
   /**
@@ -1098,6 +1155,27 @@ export class Scene {
   /*  The bridge                                                              */
   /* ------------------------------------------------------------------------ */
 
+  /**
+   * One of the Chain Bridge's stone lions, lying on its pedestal at the
+   * bridgehead: head up and maned, looking out over Buda, its tail towards
+   * the river, clear of the chain coming down to the deck.
+   */
+  private chainLion(x: number, top: number) {
+    const k = this.c.bridge;
+    // The pedestal, on the abutment.
+    this.paint(x, top - 2, k.abutmentTop, 11, 2);
+    this.paint(x, top - 2, k.lionHi, 11, 1);
+    // Rows from the top, left to right: L lion, H lit, S shade.
+    const rows = ['..HH.......', '.HLLH......', 'SLLLS......', '.SLLSHHHH.H', 'LLLLLLLLLL.', 'SSLSSSSLSS.'];
+    const colour = { L: k.lion, H: k.lionHi, S: k.lionShade } as const;
+    rows.forEach((row, r) => {
+      for (let i = 0; i < row.length; i++) {
+        const ch = row[i] as keyof typeof colour | '.';
+        if (ch !== '.') this.paint(x + i, top - 2 - rows.length + r, colour[ch]);
+      }
+    });
+  }
+
   private bridge() {
     const { cx, S, xA, xB, deckY, wl } = this;
     const k = this.c.bridge;
@@ -1110,9 +1188,7 @@ export class Scene {
     // Abutments: lions on the Budapest side, the granite anchorage in New York.
     this.paint(xA - 9, deckY - 1, k.abutment, 11, wl - deckY + 1);
     this.paint(xA - 9, deckY - 1, k.abutmentTop, 11, 1);
-    this.paint(xA - 8, deckY - 4, k.lion, 3, 2);
-    this.paint(xA - 9, deckY - 3, k.lion, 1, 1);
-    this.paint(xA - 6, deckY - 5, k.lionHi, 1, 1);
+    this.chainLion(xA - 9, deckY - 1);
     this.paint(xB - 2, deckY - 4, k.anchorage, 12, wl - deckY + 4);
     this.paint(xB - 2, deckY - 4, k.anchorageTop, 12, 1);
     for (let y = deckY - 1; y < wl; y += 3) this.paint(xB - 1, y, k.anchorageTop, 10, 1);
@@ -1248,12 +1324,19 @@ export class Scene {
       this.pestBlock(x, w, 9 + Math.floor(this.rng() * 12));
       x += w;
     }
-    // Kept below the castle terrace, so the palace and church stand clear above them.
+    // Kept below the castle terrace, so the palace and church stand clear above them,
+    // with the Dohány Street Synagogue standing among them.
+    const synagogueX = parliamentX + 100;
     for (let x = parliamentX + 92; x < xA - 8; ) {
-      const w = 5 + Math.floor(this.rng() * 6);
-      this.pestBlock(x, w, 6 + Math.floor(this.rng() * 7));
-      x += w;
+      if (x >= synagogueX && x < synagogueX + SYNAGOGUE_W) x = synagogueX + SYNAGOGUE_W;
+      const end = x < synagogueX ? synagogueX : xA - 8;
+      let w = Math.min(5 + Math.floor(this.rng() * 6), end - x);
+      // No slivers: a block that would leave a gap too thin for another takes it in.
+      if (end - x - w < 4) w = end - x;
+      if (w > 0) this.pestBlock(x, w, 6 + Math.floor(this.rng() * 7));
+      x += Math.max(w, 1);
     }
+    this.synagogue(synagogueX);
     this.parliament(parliamentX);
 
     // Manhattan mid layer, rising towards midtown.
@@ -1701,6 +1784,6 @@ export class Scene {
 
 export const SCENE_DESCRIPTION =
   'Background: Budapest and New York, joined by one bridge that is half the Chain Bridge and half the Brooklyn Bridge. ' +
-  "On the left, the Parliament on the Danube, Buda Castle and the Matthias Church on Castle Hill, and the Liberty Statue on Gellért Hill. " +
+  "On the left, the Parliament on the Danube, Buda Castle and the Matthias Church on Castle Hill, the Liberty Statue on Gellért Hill, the Dohány Street Synagogue, and the stone lions at the foot of the Chain Bridge. " +
   'On the right, One World Trade Center, the Statue of Liberty, the Empire State Building, the Chrysler Building and 432 Park Avenue. ' +
   'A river cruise and the orange Staten Island Ferry cross the water, a yellow tram and taxis run along the near quay, and someone sits on a bench in the middle playing guitar.';

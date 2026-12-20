@@ -125,6 +125,19 @@ export type Palette = {
     torchTop: string;
   };
 
+  /** The Dohány Street Synagogue: striped brick, a rose window, and two onion-domed towers. */
+  synagogue: {
+    brick: string;
+    band: string;
+    shade: string;
+    trim: string;
+    dome: string;
+    domeHi: string;
+    domeRib: string;
+    win: string;
+    door: string;
+  };
+
   bridge: {
     chainStone: string;
     chainStoneShade: string;
@@ -152,6 +165,7 @@ export type Palette = {
     abutmentTop: string;
     lion: string;
     lionHi: string;
+    lionShade: string;
     anchorage: string;
     anchorageTop: string;
     flagPole: string;
@@ -313,6 +327,18 @@ export const NIGHT: Palette = {
     torchTop: '#fff1b8',
   },
 
+  synagogue: {
+    brick: '#a9875c',
+    band: '#7c3f2f',
+    shade: '#6f5740',
+    trim: '#c9ac7d',
+    dome: '#b58b3d',
+    domeHi: '#e3ba66',
+    domeRib: '#7a5a2a',
+    win: '#ffd98c',
+    door: '#3a2c22',
+  },
+
   bridge: {
     chainStone: '#a7a08d',
     chainStoneShade: '#7b7566',
@@ -338,8 +364,9 @@ export const NIGHT: Palette = {
     deckLampCool: '#e6edff',
     abutment: '#4f4538',
     abutmentTop: '#6b5e4b',
-    lion: '#9d9384',
-    lionHi: '#b0a696',
+    lion: '#a79d8c',
+    lionHi: '#c4baa6',
+    lionShade: '#6d655a',
     anchorage: '#4d473f',
     anchorageTop: '#6d655a',
     flagPole: '#5b5f68',
@@ -502,6 +529,18 @@ export const DAY: Palette = {
     torchTop: '#ecd27e',
   },
 
+  synagogue: {
+    brick: '#e4cb9c',
+    band: '#b65a4a',
+    shade: '#b99d72',
+    trim: '#f4e8cf',
+    dome: '#c79d48',
+    domeHi: '#ebcb7c',
+    domeRib: '#8d692c',
+    win: '#7e7568',
+    door: '#6a5a4a',
+  },
+
   bridge: {
     chainStone: '#d3cab3',
     chainStoneShade: '#aca28b',
@@ -527,8 +566,9 @@ export const DAY: Palette = {
     deckLampCool: '#6a6e76',
     abutment: '#9a8d76',
     abutmentTop: '#b4a78f',
-    lion: '#d0c6b4',
-    lionHi: '#e3dacb',
+    lion: '#c2b7a2',
+    lionHi: '#e6ddcd',
+    lionShade: '#8c806b',
     anchorage: '#998f80',
     anchorageTop: '#b3a999',
     flagPole: '#6b6f78',
