@@ -4,6 +4,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 
 export type Theme = 'dark' | 'light';
 
+// A choice from the toggle lasts for the visit; the next visit starts from the time of day again.
 const STORAGE_KEY = 'theme';
 
 function read(): Theme {
@@ -26,7 +27,7 @@ export function useTheme(): [Theme, (next: Theme) => void] {
   const setTheme = useCallback((next: Theme) => {
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      sessionStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Private mode: the choice lasts for this page only.
     }

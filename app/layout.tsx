@@ -74,8 +74,9 @@ export const metadata: Metadata = {
   },
 };
 
-// Static string, no user input: picks the saved theme, else the system's, before first paint.
-const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`;
+// Static string, no user input. Before first paint: light from 6am to 6pm on the
+// visitor's clock, dark otherwise, unless they picked one with the toggle this visit.
+const THEME_SCRIPT = `var h=new Date().getHours(),t=h>=6&&h<18?'light':'dark';try{var s=sessionStorage.getItem('theme');if(s==='light'||s==='dark')t=s}catch(e){}document.documentElement.dataset.theme=t`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
