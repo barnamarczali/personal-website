@@ -584,7 +584,19 @@ body::-webkit-scrollbar-thumb,
   width: 94%;
   height: 94%;
   transform: translate3d(var(--out), 0, -1px);
-  transition: transform 760ms var(--ease-out-expo) 120ms;
+  /* Only drawn while it's out, and until it has slid back in: sitting a pixel
+     behind the cover, Safari sometimes drew it in front of the cover mid-turn. */
+  visibility: hidden;
+  transition:
+    transform 760ms var(--ease-out-expo) 120ms,
+    visibility 0s linear 880ms;
+}
+
+.vinyl.is-open .vinyl-record {
+  visibility: visible;
+  transition:
+    transform 760ms var(--ease-out-expo) 120ms,
+    visibility 0s;
 }
 
 /* Matte black vinyl: no sheen, just the faint changes in tone between the

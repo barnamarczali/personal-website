@@ -392,6 +392,10 @@ export default function VinylShelf({ items, label }: { items: ShelfItem[]; label
   /** When a touch tap last opened or closed a record, so the click the browser fires after it is skipped. */
   const tappedAt = useRef(-Infinity);
   const justTapped = () => performance.now() - tappedAt.current < TAP_CLICK_WINDOW;
+  /** The pointer's latest x, the frame that will place it, and the placing as of the latest render. */
+  const pointerX = useRef(0);
+  const moveFrame = useRef(0);
+  const hoverAt = useRef<(x: number) => void>(() => {});
   const [width, setWidth] = useState(560);
   const [measured, setMeasured] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -439,9 +443,18 @@ export default function VinylShelf({ items, label }: { items: ShelfItem[]; label
     return j;
   };
 
+  // The mouse can report many moves a frame; place it once a frame, against the latest render.
   const onPointerMove = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse' || !stageRef.current) return;
-    const j = pick(event.clientX - stageRef.current.getBoundingClientRect().left);
+    if (event.pointerType !== 'mouse') return;
+    pointerX.current = event.clientX;
+    if (moveFrame.current) return;
+    moveFrame.current = requestAnimationFrame(() => {
+      moveFrame.current = 0;
+      if (stageRef.current) hoverAt.current(pointerX.current - stageRef.current.getBoundingClientRect().left);
+    });
+  };
+  hoverAt.current = (x: number) => {
+    const j = pick(x);
     if (j !== hovered) setHovered(j);
   };
 
@@ -488,7 +501,11 @@ export default function VinylShelf({ items, label }: { items: ShelfItem[]; label
         ref={wrapRef}
         className="vinyl-stage-wrap"
         onPointerMove={onPointerMove}
-        onPointerLeave={() => setHovered(null)}
+        onPointerLeave={() => {
+          cancelAnimationFrame(moveFrame.current);
+          moveFrame.current = 0;
+          setHovered(null);
+        }}
         onPointerDown={(event) => {
           pointing.current = true;
           press.current = { type: event.pointerType, x: event.clientX, y: event.clientY };
