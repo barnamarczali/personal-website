@@ -6,7 +6,8 @@ import { EMAIL, socials } from './socials';
  * Every claim here is also visible on the home page or /about; keep it that way.
  */
 
-export const SITE_URL = 'https://barnamarczali.com';
+/** The address Vercel serves; the bare domain redirects here. */
+export const SITE_URL = 'https://www.barnamarczali.com';
 export const NAME = 'Barna Marczali';
 export const HANDLE = 'barnamarczali';
 
