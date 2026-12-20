@@ -773,9 +773,26 @@ export class Scene {
       this.paint(c, ty - 4, k.domeHi, 1, 2);
       // A short spire, and a gilded Star of David on top.
       this.paint(c, ty - 6, k.trim);
-      const star = ['..#..', '#####', '.#.#.', '#####', '..#..'];
+      // Two interlocking triangles in gold (#), with a dark edge (o) around the
+      // outside so the star stays readable against the palace behind it.
+      const star = [
+        '.....o.....',
+        '....o#o....',
+        '.ooo#.#ooo.',
+        'o#########o',
+        '.o#.....#o.',
+        '..o#...#o..',
+        '.o#.....#o.',
+        'o#########o',
+        '.ooo#.#ooo.',
+        '....o#o....',
+        '.....#.....',
+      ];
       star.forEach((row, r) => {
-        for (let i = 0; i < row.length; i++) if (row[i] === '#') this.paint(c - 2 + i, ty - 11 + r, k.domeHi);
+        for (let i = 0; i < row.length; i++) {
+          if (row[i] === '#') this.paint(c - 5 + i, ty - 17 + r, k.domeHi);
+          else if (row[i] === 'o') this.paint(c - 5 + i, ty - 17 + r, k.domeRib);
+        }
       });
     }
   }
