@@ -1,11 +1,8 @@
 import Link from 'next/link';
 
 const links = [
-  { name: 'about me', href: '/?v=about' },
-  { name: 'my projects', href: '/?v=projects' },
-  { name: 'writing', href: '/?v=writing' },
-  { name: 'music', href: '/?v=music' },
-  { name: 'contact', href: '/?v=contact' },
+  { name: 'home', href: '/' },
+  { name: 'music', href: '/music' },
 ];
 
 export default function NotFound() {
@@ -13,7 +10,7 @@ export default function NotFound() {
     <main className="min-h-[100dvh] flex items-center justify-center px-6">
       <div className="w-full max-w-lg">
         <div className="flex items-center gap-3 mb-4">
-          <h1 className="text-3xl md:text-4xl font-extralight tracking-tight">you seem lost</h1>
+          <h1 className="text-3xl md:text-4xl font-extralight tracking-tight">You seem lost</h1>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/beachball.svg"
@@ -25,7 +22,7 @@ export default function NotFound() {
         </div>
 
         <p className="text-base font-light leading-relaxed text-brand-text/70 mb-10">
-          this page is still typing, or it never existed in the first place. either way, here is the way back.
+          This page is still typing, or it never existed in the first place. Either way, here is the way back.
         </p>
 
         <nav aria-label="sections" className="flex flex-wrap gap-x-6 gap-y-3">

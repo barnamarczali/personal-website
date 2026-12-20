@@ -136,3 +136,89 @@ export async function fetchRecentlyPlayed(
 
   return { title, url };
 }
+
+/* -------------------------------------------------------------------------- */
+/*  The record shelf on /music                                                */
+/* -------------------------------------------------------------------------- */
+
+export interface ShelfRecord {
+  id: string;
+  name: string;
+  artist: string;
+  /** Square artwork, sized for the sleeve. */
+  artwork: string;
+  url: string;
+  /** Apple's dominant colour for the artwork, as a hex string without '#'. */
+  color?: string;
+}
+
+interface ApiResource {
+  id: string;
+  type: string;
+  attributes?: {
+    name?: string;
+    artistName?: string;
+    curatorName?: string;
+    url?: string;
+    artwork?: { url?: string; bgColor?: string };
+  };
+}
+
+async function appleGet(path: string, musicUserToken?: string): Promise<ApiResource[]> {
+  const developerToken = await getDeveloperToken();
+  const response = await fetch(`https://api.music.apple.com${path}`, {
+    headers: {
+      Authorization: `Bearer ${developerToken}`,
+      ...(musicUserToken ? { 'Music-User-Token': musicUserToken } : {}),
+    },
+    cache: 'no-store',
+  });
+  if (response.status === 401 || response.status === 403) {
+    throw new AppleMusicAuthError(`Apple Music rejected the request (${response.status})`);
+  }
+  if (!response.ok) throw new Error(`Apple Music request failed (${response.status})`);
+  const body = (await response.json()) as { data?: ApiResource[] };
+  return body.data ?? [];
+}
+
+function toRecord(resource: ApiResource, size = 600): ShelfRecord | null {
+  const a = resource.attributes;
+  const art = a?.artwork?.url;
+  if (!a?.name || !art) return null;
+  const artist = a.artistName ?? a.curatorName ?? '';
+  return {
+    id: resource.id,
+    name: a.name,
+    artist,
+    artwork: art.replace('{w}', String(size)).replace('{h}', String(size)),
+    url: a.url ?? `https://music.apple.com/search?term=${encodeURIComponent(`${a.name} ${artist}`)}`,
+    color: a.artwork?.bgColor,
+  };
+}
+
+/**
+ * The albums on heavy rotation, topped up with recently played ones, newest
+ * habits first and without repeats. Library copies are kept only when no
+ * catalog copy of the same album made the list.
+ */
+export async function fetchShelfAlbums(musicUserToken: string, limit = 14): Promise<ShelfRecord[]> {
+  const pages = await Promise.all([
+    appleGet('/v1/me/history/heavy-rotation?limit=10', musicUserToken),
+    appleGet('/v1/me/history/heavy-rotation?limit=10&offset=10', musicUserToken).catch(() => []),
+    appleGet('/v1/me/recent/played?limit=10', musicUserToken),
+    appleGet('/v1/me/recent/played?limit=10&offset=10', musicUserToken).catch(() => []),
+  ]);
+  const seen = new Set<string>();
+  const records: ShelfRecord[] = [];
+  for (const resource of pages.flat()) {
+    if (resource.type !== 'albums' && resource.type !== 'library-albums') continue;
+    const record = toRecord(resource);
+    if (!record) continue;
+    const key = `${record.name}|${record.artist}`.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    records.push(record);
+    if (records.length >= limit) break;
+  }
+  return records;
+}

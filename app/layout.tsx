@@ -1,7 +1,15 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Manrope, JetBrains_Mono } from 'next/font/google';
+import {
+  Homemade_Apple,
+  JetBrains_Mono,
+  Manrope,
+  Nothing_You_Could_Do,
+  Reenie_Beanie,
+  Shadows_Into_Light,
+} from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
+import { HANDLE, NAME, SITE_URL } from '@/lib/data/profile';
 
 const manrope = Manrope({
   subsets: ['latin'],
@@ -18,34 +26,66 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+// The pens for the trip Polaroids' place titles, arrow and "me" (PENS in lib/data/photos.ts).
+// Only the pen in use is preloaded: flip `preload` along with PEN. The others
+// cost a few bytes of CSS and their files are never fetched.
+const penA = Nothing_You_Could_Do({ subsets: ['latin'], weight: '400', variable: '--font-pen-a', display: 'swap', preload: false });
+const penB = Homemade_Apple({ subsets: ['latin'], weight: '400', variable: '--font-pen-b', display: 'swap', preload: false });
+const penC = Reenie_Beanie({ subsets: ['latin'], weight: '400', variable: '--font-pen-c', display: 'swap' });
+const penD = Shadows_Into_Light({ subsets: ['latin'], weight: '400', variable: '--font-pen-d', display: 'swap', preload: false });
+const pens = [penA, penB, penC, penD].map((font) => font.variable).join(' ');
+
+/** What the browser tab and link previews call the home page. */
+const SITE_TITLE = `${NAME} - Co-founder & CTO of Scouty`;
+
 const description =
-  'barna marczali. building scouty, studying cs + econ at johns hopkins, playing guitar and football (the real one).';
+  'Barna Marczali. Co-founder of Scouty, creator marketing for the fastest-growing brands. Studying CS + Econ at Johns Hopkins.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://barnamarczali.com'),
-  title: 'barna marczali',
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s · ${NAME}` },
   description,
+  keywords: [NAME, 'Scouty', 'creator marketing', 'Johns Hopkins', 'Dayli', 'Budapest'],
+  authors: [{ name: NAME, url: SITE_URL }],
+  creator: NAME,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  },
   openGraph: {
-    title: 'barna marczali',
+    title: SITE_TITLE,
     description,
-    type: 'website',
-    siteName: 'barna marczali',
+    type: 'profile',
+    firstName: 'Barna',
+    lastName: 'Marczali',
+    username: HANDLE,
+    siteName: NAME,
+    locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'barna marczali',
+    title: SITE_TITLE,
     description,
+    creator: `@${HANDLE}`,
   },
   icons: {
     icon: '/personal_favicon.png',
   },
 };
 
+// Static string, no user input: picks the saved theme, else the system's, before first paint.
+const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The theme script sets data-theme before first paint, so the server markup cannot know it.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body
-        className={`${manrope.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-brand-bg text-brand-text`}
+        className={`${manrope.variable} ${jetbrainsMono.variable} ${pens} font-sans min-h-screen bg-brand-bg text-brand-text`}
       >
         {children}
         <Analytics />
