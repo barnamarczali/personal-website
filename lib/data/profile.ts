@@ -42,7 +42,7 @@ export const FAQ: Faq[] = [
   {
     question: 'Who is Barna Marczali?',
     answer: [
-      'Barna Marczali is Co-founder of ',
+      'Barna Marczali is Co-founder & CTO of ',
       { text: 'Scouty', href: SCOUTY_URL },
       ', revolutionizing creator marketing for the fastest-growing brands. He studies CS + Econ at Johns Hopkins, spent a semester doing engineering at NUS in Singapore, and was born and raised in Budapest, building in the USA.',
     ],

@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <main className="home-intro">
       <p className="rise" style={step(1)}>
-        I&apos;m Co-founder of{' '}
+        I&apos;m Co-founder &amp; CTO of{' '}
         <InkLink href="https://tryscouty.com" mark={<ScoutyMark />}>
           Scouty
         </InkLink>
