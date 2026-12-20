@@ -723,7 +723,8 @@ export class Scene {
 
   /**
    * The Dohány Street Synagogue: a striped brick front with a rose window
-   * under a gable, between two towers capped with gilded onion domes.
+   * under a gable, between two towers capped with gilded onion domes, each
+   * crowned with a Star of David.
    */
   private synagogue(x0: number) {
     const { wl } = this;
@@ -770,7 +771,12 @@ export class Scene {
         if (hw > 1) this.paint(c + hw, ty - dy, k.domeRib);
       }
       this.paint(c, ty - 4, k.domeHi, 1, 2);
-      this.paint(c, ty - 7, k.trim, 1, 2);
+      // A short spire, and a gilded Star of David on top.
+      this.paint(c, ty - 6, k.trim);
+      const star = ['..#..', '#####', '.#.#.', '#####', '..#..'];
+      star.forEach((row, r) => {
+        for (let i = 0; i < row.length; i++) if (row[i] === '#') this.paint(c - 2 + i, ty - 11 + r, k.domeHi);
+      });
     }
   }
 
