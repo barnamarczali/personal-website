@@ -304,9 +304,6 @@ body::-webkit-scrollbar-thumb,
   /* The same grain at a third of its strength, for background-blend-mode (the
      spine can't be its own stacking context, or Chrome stops hit-testing it in 3D). */
   --vinyl-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.32'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  /* Uneven ink: mostly solid, with the specks where a press leaves the card
-     showing through. Used as a mask, so it thins the ink, not the colour. */
-  --vinyl-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E");
   --vinyl-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -634,19 +631,20 @@ body::-webkit-scrollbar-thumb,
 
 /* Pressed into the card, cover and spine alike. With the light from the
    upper left, a pressed letter's top edge falls into shade and its bottom
-   edge catches the light; the ink is uneven (--vinyl-ink) and spreads a
-   hair into the fibres. On the cover it lies under the grain, wear and
-   shade, so it ages and turns with the sleeve. */
+   edge catches the light. On the cover the type lies under the grain, wear
+   and shade, so it ages and turns with the sleeve; on the spine the ink is
+   a touch thin, so the card's grain shows through it.
+   No filter or mask here: each makes its own layer, which Safari rasterises
+   blurry inside the 3D shelf and which stops iOS hit-testing the sleeve. */
 .vinyl-tag,
 .vinyl-spine-title {
   text-shadow:
     0 -0.6px 0 rgb(0 0 0 / 0.42),
     0 0.7px 0 rgb(255 255 255 / 0.2);
-  -webkit-mask-image: var(--vinyl-ink);
-  mask-image: var(--vinyl-ink);
-  -webkit-mask-size: 90px 90px;
-  mask-size: 90px 90px;
-  filter: blur(0.25px);
+}
+
+.vinyl-spine-title {
+  color: color-mix(in srgb, var(--spine-ink, rgb(var(--brand-text))) 88%, transparent);
 }
 
 .vinyl-tag.is-dark-ink {
@@ -655,11 +653,9 @@ body::-webkit-scrollbar-thumb,
     0 0.7px 0 rgb(255 255 255 / 0.55);
 }
 
-/* The emoji printed too: flatter and duller than a screen glyph. */
 .vinyl-tag-emoji {
   font-size: 16px;
   line-height: 1;
-  filter: saturate(0.75) contrast(0.9);
 }
 
 .vinyl-tag-name {

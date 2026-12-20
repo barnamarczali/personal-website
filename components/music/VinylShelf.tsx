@@ -28,6 +28,11 @@ const jit = (i: number, salt: number) => JITTER[(i * 5 + salt * 3) % JITTER.leng
 
 /** Clear space kept either side of the record you're looking at. */
 const GAP = 8;
+/** How far a finger may move between down and up and still count as a tap, not a scroll. */
+const TAP_SLOP = 10;
+/** How long after a handled tap the browser's own click for it may still arrive. */
+const TAP_CLICK_WINDOW = 700;
+
 /** How far a hovered record turns towards you, and how far a pulled-out one does. */
 const HOVER_TURN = 64;
 const OPEN_TURN = 78;
@@ -382,6 +387,11 @@ export default function VinylShelf({ items, label }: { items: ShelfItem[]; label
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   /** Whether the last thing the visitor did was point, so focus from a click doesn't count as keyboard focus. */
   const pointing = useRef(false);
+  /** The last press: what kind of pointer, and where it went down, so a touch tap can be told from a scroll. */
+  const press = useRef<{ type: string; x: number; y: number }>({ type: 'mouse', x: 0, y: 0 });
+  /** When a touch tap last opened or closed a record, so the click the browser fires after it is skipped. */
+  const tappedAt = useRef(-Infinity);
+  const justTapped = () => performance.now() - tappedAt.current < TAP_CLICK_WINDOW;
   const [width, setWidth] = useState(560);
   const [measured, setMeasured] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -439,8 +449,22 @@ export default function VinylShelf({ items, label }: { items: ShelfItem[]; label
 
   // Mouse clicks go to the record the pointer has turned out, wherever on it they land.
   const onShelfClick = (event: MouseEvent) => {
-    if ((event.target as Element).closest('.vinyl')) return;
-    if (hovered !== null) toggle(hovered);
+    if (justTapped()) return;
+    if ((event.target as Element).closest('.vinyl') || !stageRef.current) return;
+    const j = hovered ?? pick(event.clientX - stageRef.current.getBoundingClientRect().left);
+    if (j !== null) toggle(j);
+  };
+
+  // Taps are placed by the layout too, not by the browser's hit-test: iOS Safari
+  // often misses a sleeve turned in 3D, so a tap on it would do nothing.
+  const onPointerUp = (event: PointerEvent) => {
+    const start = press.current;
+    if (start.type === 'mouse' || !stageRef.current) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP) return;
+    const j = pick(event.clientX - stageRef.current.getBoundingClientRect().left);
+    if (j === null) return;
+    tappedAt.current = performance.now();
+    toggle(j);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -465,9 +489,11 @@ export default function VinylShelf({ items, label }: { items: ShelfItem[]; label
         className="vinyl-stage-wrap"
         onPointerMove={onPointerMove}
         onPointerLeave={() => setHovered(null)}
-        onPointerDown={() => {
+        onPointerDown={(event) => {
           pointing.current = true;
+          press.current = { type: event.pointerType, x: event.clientX, y: event.clientY };
         }}
+        onPointerUp={onPointerUp}
         onClick={onShelfClick}
       >
         <div
@@ -508,7 +534,11 @@ export default function VinylShelf({ items, label }: { items: ShelfItem[]; label
                   buttons.current[i] = el;
                 }}
                 type="button"
-                onClick={(event) => toggle(event.detail > 0 && hovered !== null ? hovered : i)}
+                onClick={(event) => {
+                  // A touch tap was already placed in onPointerUp; keyboard clicks (detail 0) still land here.
+                  if (event.detail > 0 && justTapped()) return;
+                  toggle(event.detail > 0 && hovered !== null ? hovered : i);
+                }}
                 onFocus={() => {
                   if (!pointing.current) setFocused(i);
                 }}
