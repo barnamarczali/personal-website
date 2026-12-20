@@ -45,6 +45,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // The home page's own address; /about and /music set their own.
   alternates: { canonical: '/' },
+  // Google Search Console ownership of https://www.barnamarczali.com/.
+  verification: { google: 'tEQN4LfjknTFHhLkv9J0YpVnRfV401vHG7rGdkHDaWo' },
   title: { default: SITE_TITLE, template: `%s · ${NAME}` },
   description,
   keywords: [NAME, 'Scouty', 'creator marketing', 'UGC', 'user-generated content', 'UGC creators', 'Johns Hopkins', 'Dayli', 'Budapest'],
