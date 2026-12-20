@@ -50,7 +50,7 @@ export const FAQ: Faq[] = [
     question: 'What is Scouty?',
     answer: [
       { text: 'Scouty', href: SCOUTY_URL },
-      ' is revolutionizing creator marketing for the fastest-growing brands. The team has reached 100M+ views and $1M ARR in less than 6 months.',
+      ' is revolutionizing creator marketing and UGC (user-generated content) for the fastest-growing brands. The team has reached 100M+ views and $1M ARR in less than 6 months.',
     ],
   },
   {
@@ -124,11 +124,12 @@ export const SITE_JSON_LD = {
       email: `mailto:${EMAIL}`,
       description: SUMMARY,
       jobTitle: 'Co-founder & CTO',
+      knowsAbout: ['Creator marketing', 'UGC', 'User-generated content', 'Software engineering'],
       worksFor: {
         '@type': 'Organization',
         name: 'Scouty',
         url: SCOUTY_URL,
-        description: 'Creator marketing for the fastest-growing brands.',
+        description: 'Creator marketing and UGC (user-generated content) for the fastest-growing brands.',
       },
       alumniOf: [
         { '@type': 'CollegeOrUniversity', name: 'Johns Hopkins University', sameAs: WIKI.jhu },

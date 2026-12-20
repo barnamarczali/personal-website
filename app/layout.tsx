@@ -39,13 +39,13 @@ const pens = [penA, penB, penC, penD].map((font) => font.variable).join(' ');
 const SITE_TITLE = `${NAME} - Co-founder & CTO of Scouty`;
 
 const description =
-  'Barna Marczali. Co-founder of Scouty, creator marketing for the fastest-growing brands. Studying CS + Econ at Johns Hopkins.';
+  'Barna Marczali. Co-founder & CTO of Scouty, creator marketing and UGC for the fastest-growing brands. Studying CS + Econ at Johns Hopkins.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_TITLE, template: `%s · ${NAME}` },
   description,
-  keywords: [NAME, 'Scouty', 'creator marketing', 'Johns Hopkins', 'Dayli', 'Budapest'],
+  keywords: [NAME, 'Scouty', 'creator marketing', 'UGC', 'user-generated content', 'UGC creators', 'Johns Hopkins', 'Dayli', 'Budapest'],
   authors: [{ name: NAME, url: SITE_URL }],
   creator: NAME,
   robots: {

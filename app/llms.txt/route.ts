@@ -10,7 +10,7 @@ const body = `# ${NAME}
 
 ## Work
 
-- [Scouty](${SCOUTY_URL}): creator marketing for the fastest-growing brands. The team has reached 100M+ views and $1M ARR in less than 6 months.
+- [Scouty](${SCOUTY_URL}): creator marketing and UGC (user-generated content) for the fastest-growing brands. The team has reached 100M+ views and $1M ARR in less than 6 months.
 - [Dayli](${DAYLI_URL}): his last app. 20M+ views; signed up 25%+ of the Hopkins campus in two months.
 
 ## Pages
